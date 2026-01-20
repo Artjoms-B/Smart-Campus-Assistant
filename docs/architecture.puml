@@ -1,0 +1,42 @@
+@startuml
+title Smart Campus Assistant - Cloud AI Architecture
+!define RECTANGLE class
+skinparam rectangle {
+ BackgroundColor #EEF
+ BorderColor #333
+ RoundCorner 20
+}
+actor "Student / Staff\n(User)" as User
+rectangle "Frontend Layer\n(Streamlit UI)" as Frontend {
+ component "Chatbot Interface" as ChatUI
+ component "Admin Dashboard" as AdminUI
+}
+rectangle "Backend Layer\n(Python: FastAPI)" as Backend {
+ component "Chat Controller" as ChatCtrl
+ component "FAQ Manager" as FAQMgr
+ component "DB Connector" as DBConn
+ component "AI Integration Module" as AIModule
+}
+rectangle "AI Service (API)" as AI {
+ component "OpenAI-compatible API" as GPT
+}
+rectangle "Local/Cloud Database" as DB {
+ database "SQLite / PostgreSQL" as SQLDB
+}
+rectangle "Cloud Platform" as Cloud {
+ component "Render / Railway / Streamlit Cloud" as Deploy
+}
+User --> ChatUI : Ask question / request
+ChatUI --> ChatCtrl : Send user input (HTTP)
+ChatCtrl --> FAQMgr : Check local FAQ DB
+FAQMgr --> SQLDB : Query/Update FAQ
+ChatCtrl --> AIModule : Analyze with AI API
+AIModule --> GPT : Send prompt/query
+GPT --> AIModule : Return AI response
+ChatCtrl --> DBConn : Log conversation / store ticket
+DBConn --> SQLDB
+ChatCtrl --> ChatUI : Send reply to user
+AdminUI --> FAQMgr : Manage FAQs / tickets
+Deploy -[hidden]-> Backend
+Deploy -[hidden]-> Frontend
+@enduml
